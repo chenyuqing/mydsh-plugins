@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: plugins/tim-remote-web-gateway/pnpm-lock.yaml
+      - name: Validate collection metadata
+        run: node scripts/check-plugins.mjs
+      - name: Install dependencies
+        run: pnpm --dir plugins/tim-remote-web-gateway install --frozen-lockfile
+      - name: Build
+        run: pnpm --dir plugins/tim-remote-web-gateway run build
+      - name: Test
+        run: pnpm --dir plugins/tim-remote-web-gateway test
+      - name: Typecheck
+        run: pnpm --dir plugins/tim-remote-web-gateway run verify

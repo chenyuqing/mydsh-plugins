@@ -1,0 +1,15 @@
+{
+  "name": "@chenyuqing/mydsh-plugins",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Tim's curated collection of DeepSeek Harness plugins",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "check:plugins": "node scripts/check-plugins.mjs"
+  }
+}
