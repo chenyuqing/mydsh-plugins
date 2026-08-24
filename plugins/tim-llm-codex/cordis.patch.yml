@@ -1,0 +1,6 @@
+# Mount the Codex LLM adapter after the selected profile's base layers.
+# The row id stays `llm-codex` because DSH's Models UI recognizes that
+# settings namespace; `tim-llm-codex` is only the standalone package name.
+- insert:
+    - id: tim-llm-codex
+      name: tim-llm-codex

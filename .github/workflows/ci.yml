@@ -24,7 +24,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: plugins/tim-remote-web-gateway/pnpm-lock.yaml
+          cache-dependency-path: |
+            plugins/tim-remote-web-gateway/pnpm-lock.yaml
+            plugins/tim-llm-codex/pnpm-lock.yaml
       - name: Validate collection metadata
         run: node scripts/check-plugins.mjs
 
@@ -45,3 +47,12 @@ jobs:
 
       - name: Verify tim-session-delete syntax
         run: npm --prefix plugins/tim-session-delete run verify
+
+      - name: Install tim-llm-codex dependencies
+        run: pnpm --dir plugins/tim-llm-codex install --frozen-lockfile
+
+      - name: Test tim-llm-codex
+        run: pnpm --dir plugins/tim-llm-codex test
+
+      - name: Verify tim-llm-codex runtime bundles
+        run: pnpm --dir plugins/tim-llm-codex run verify
