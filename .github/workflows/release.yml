@@ -1,9 +1,9 @@
-name: Release plugin
+name: Release DSH plugin
 
 on:
   push:
     tags:
-      - 'tim-remote-web-gateway-v*'
+      - 'tim-*-v*'
 
 jobs:
   publish:
@@ -16,20 +16,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
           registry-url: https://registry.npmjs.org
-          cache-dependency-path: plugins/tim-remote-web-gateway/pnpm-lock.yaml
+      - id: plugin
+        name: Resolve plugin from release tag
+        run: echo "path=$(node scripts/get-release-plugin.mjs "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
       - name: Validate collection metadata
         run: node scripts/check-plugins.mjs
       - name: Install reproducible dependencies
-        run: pnpm --dir plugins/tim-remote-web-gateway install --frozen-lockfile
+        run: |
+          if [[ -f "${{ steps.plugin.outputs.path }}/pnpm-lock.yaml" ]]; then
+            pnpm --dir "${{ steps.plugin.outputs.path }}" install --frozen-lockfile
+          fi
       - name: Build and test
         run: |
-          pnpm --dir plugins/tim-remote-web-gateway run build
-          pnpm --dir plugins/tim-remote-web-gateway test
-          pnpm --dir plugins/tim-remote-web-gateway run verify
+          plugin="${{ steps.plugin.outputs.path }}"
+          pnpm --dir "$plugin" run --if-present build
+          pnpm --dir "$plugin" test
+          pnpm --dir "$plugin" run --if-present verify
       - name: Publish to npm
-        working-directory: plugins/tim-remote-web-gateway
+        working-directory: ${{ steps.plugin.outputs.path }}
         run: pnpm publish --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

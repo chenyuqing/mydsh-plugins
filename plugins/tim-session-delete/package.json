@@ -1,0 +1,87 @@
+{
+  "name": "tim-session-delete",
+  "version": "0.3.0",
+  "description": "Right-click a DSH Web sidebar session to permanently delete its durable log after confirmation",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/host-route.test.mjs test/client-bundle.test.mjs",
+    "verify": "node --check index.js && node --check client.js"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "session",
+    "session-delete",
+    "web-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chenyuqing/mydsh-plugins.git",
+    "directory": "plugins/tim-session-delete"
+  },
+  "homepage": "https://github.com/chenyuqing/mydsh-plugins/tree/main/plugins/tim-session-delete",
+  "bugs": {
+    "url": "https://github.com/chenyuqing/mydsh-plugins/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-runtime"
+      ],
+      "platform": "web",
+      "immediately": true
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "profiles": [
+        "web"
+      ],
+      "minimumDshVersion": "0.1.1-rc.2",
+      "testedDshVersion": "0.1.1-rc.2",
+      "node": "^22.19.0 || >=24.0.0",
+      "operatingSystems": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "architectures": [
+        "arm64",
+        "x64"
+      ],
+      "verifiedEnvironment": {
+        "platform": "darwin-arm64",
+        "operatingSystem": "macOS (Apple Silicon)",
+        "dsh": "0.1.1-rc.2"
+      },
+      "verificationStatus": {
+        "darwin-arm64": "verified",
+        "darwin-x64": "unverified",
+        "linux-x64": "unverified",
+        "linux-arm64": "unverified",
+        "win32-x64": "unverified"
+      }
+    }
+  }
+}

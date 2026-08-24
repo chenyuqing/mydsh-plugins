@@ -27,11 +27,21 @@ jobs:
           cache-dependency-path: plugins/tim-remote-web-gateway/pnpm-lock.yaml
       - name: Validate collection metadata
         run: node scripts/check-plugins.mjs
+
       - name: Install dependencies
         run: pnpm --dir plugins/tim-remote-web-gateway install --frozen-lockfile
+
       - name: Build
         run: pnpm --dir plugins/tim-remote-web-gateway run build
+
       - name: Test
         run: pnpm --dir plugins/tim-remote-web-gateway test
+
       - name: Typecheck
         run: pnpm --dir plugins/tim-remote-web-gateway run verify
+
+      - name: Test tim-session-delete
+        run: npm --prefix plugins/tim-session-delete test
+
+      - name: Verify tim-session-delete syntax
+        run: npm --prefix plugins/tim-session-delete run verify
