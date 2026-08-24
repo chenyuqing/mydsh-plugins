@@ -12,3 +12,5 @@
 | [`tim-session-delete`](plugins/tim-session-delete/README.md) | 为 DSH Web 侧边栏增加受确认保护的「右键 → 删除会话」能力。 |
 
 各插件的安装方式、使用流程、兼容性、测试方法和安全说明都写在对应插件目录的 README 中。
+
+仓库由 `chenyuqing` 创建和维护；仓库级文档采用 MIT。
