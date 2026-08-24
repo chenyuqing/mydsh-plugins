@@ -47,9 +47,15 @@ dsh plugin --profile web add \
 dsh plugin --profile web add tim-remote-web-gateway
 ```
 
-## 使用前配置
+## 使用方式
 
-在 DSH 设置页的远程控制卡片中配置：
+1. 安装或更新后重启 DSH Web。
+2. 进入 DSH 设置页的远程控制卡片。
+3. 配置公网主机名和 Cloudflare Tunnel Token，并确认 Cloudflare Public Hostname 的 Service 指向插件网关端口。
+4. 保存后开启远程访问，新设备通过二维码或手动配对码完成配对。
+5. 不使用时在设置页关闭远程访问；需要时可在设备管理中撤销已配对设备。
+
+配置要求：
 
 - `publicHostname`：例如 `dsh.example.com`；
 - `tunnelToken`：Cloudflare Named Tunnel 的 Connector Token；
