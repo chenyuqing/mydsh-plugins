@@ -2,7 +2,7 @@
 
 `tim-remote-web-gateway` 是一个 DSH Web Profile 插件，用于给本机 DeepSeek Harness Web UI 提供受认证的 Cloudflare Tunnel 远程访问入口。它支持二维码配对、手动配对码、设备管理、可选 GitHub 登录、手机端移动布局和工作区浏览。
 
-这是维护者 `chenyuqing` 的 `tim-*` 插件系列的一部分。项目派生自 summer1238 的 MIT 项目 `dsh-remote-web-gateway`，原始版权与上游适配说明保留在本目录的 `LICENSE` 和 `NOTICE` 中。
+这是维护者 `chenyuqing` 的 `tim-*` 插件系列的一部分。
 
 ## 兼容性
 
@@ -79,3 +79,7 @@ pnpm run verify
 ```
 
 构建产物提交在 `lib/` 和 `vendor/` 下，这样普通用户通过 Git 安装时不需要开启 pnpm build scripts，也不需要在本地准备完整 DSH 开发树。
+
+## 许可证与归属
+
+`tim-remote-web-gateway` 派生自 summer1238 的 MIT 项目 [`dsh-remote-web-gateway`](https://github.com/summer1238/dsh-remote-web-gateway)，原始版权和适配范围保留在插件目录内的 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE) 中。
