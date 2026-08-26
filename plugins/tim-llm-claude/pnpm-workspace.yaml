@@ -1,0 +1,9 @@
+# This plugin is a standalone pnpm project so it can also be installed into a
+# DSH profile. Runtime peers are supplied by the DSH installation.
+packages: []
+
+autoInstallPeers: false
+
+allowBuilds:
+  esbuild: true
+  rolldown: true

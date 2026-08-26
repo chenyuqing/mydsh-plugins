@@ -11,6 +11,7 @@
 | [`tim-remote-web-gateway`](plugins/tim-remote-web-gateway/README.md) | 为本机 DSH Web 提供经认证的 Cloudflare Tunnel 远程访问入口，支持二维码配对和设备管理。 |
 | [`tim-session-delete`](plugins/tim-session-delete/README.md) | 为 DSH Web 侧边栏增加受确认保护的「右键 → 删除会话」能力。 |
 | [`tim-llm-codex`](plugins/tim-llm-codex/README.md) | 将 DSH 的 LLM 请求委托给本机 Codex CLI，以 Codex 客户端身份访问 OpenAI 兼容端点。 |
+| [`tim-llm-claude`](plugins/tim-llm-claude/README.md) | 将 DSH 的 LLM 请求委托给本机 Claude Code CLI，以隔离参数运行流式委托任务，支持端点或本地登录两种鉴权。 |
 
 各插件的安装方式、使用流程、兼容性、测试方法和安全说明都写在对应插件目录的 README 中。
 

@@ -27,6 +27,7 @@ jobs:
           cache-dependency-path: |
             plugins/tim-remote-web-gateway/pnpm-lock.yaml
             plugins/tim-llm-codex/pnpm-lock.yaml
+            plugins/tim-llm-claude/pnpm-lock.yaml
       - name: Validate collection metadata
         run: node scripts/check-plugins.mjs
 
@@ -56,3 +57,12 @@ jobs:
 
       - name: Verify tim-llm-codex runtime bundles
         run: pnpm --dir plugins/tim-llm-codex run verify
+
+      - name: Install tim-llm-claude dependencies
+        run: pnpm --dir plugins/tim-llm-claude install --frozen-lockfile
+
+      - name: Test tim-llm-claude
+        run: pnpm --dir plugins/tim-llm-claude test
+
+      - name: Verify tim-llm-claude runtime bundles
+        run: pnpm --dir plugins/tim-llm-claude run verify

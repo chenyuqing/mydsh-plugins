@@ -57,6 +57,31 @@
     {
       "name": "tim-llm-codex",
       "path": "plugins/tim-llm-codex",
+      "version": "0.2.0",
+      "status": "available",
+      "profiles": [
+        "headless",
+        "web"
+      ],
+      "minimumDshVersion": "0.1.1-rc.2",
+      "testedDshVersion": "0.1.1-rc.2",
+      "node": "^22.19.0 || >=24.0.0",
+      "platforms": {
+        "supported": [
+          "darwin-arm64",
+          "darwin-x64",
+          "linux-x64",
+          "linux-arm64",
+          "win32-x64"
+        ],
+        "verified": [
+          "darwin-arm64"
+        ]
+      }
+    },
+    {
+      "name": "tim-llm-claude",
+      "path": "plugins/tim-llm-claude",
       "version": "0.1.0",
       "status": "available",
       "profiles": [

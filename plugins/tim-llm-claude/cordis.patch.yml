@@ -1,0 +1,6 @@
+# Mount the Claude LLM adapter after the selected profile's base layers.
+# The row id stays `llm-claude` because DSH's Models UI recognizes that
+# settings namespace; `tim-llm-claude` is only the standalone package name.
+- insert:
+    - id: tim-llm-claude
+      name: tim-llm-claude
