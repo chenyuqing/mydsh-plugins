@@ -1,6 +1,6 @@
 {
   "name": "tim-llm-codex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Configurable DSH LLM provider that delegates model calls to a local Codex CLI child process",
   "license": "MIT",
   "type": "module",

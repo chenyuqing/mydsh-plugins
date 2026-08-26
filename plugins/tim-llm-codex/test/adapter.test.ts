@@ -176,6 +176,35 @@ describe('llm-codex', () => {
     expect(call.argv).toContain('model_provider="sol"')
     expect(call.argv).toContain('model_providers.sol.base_url="https://provider.example/v1"')
     expect(call.argv).toContain('model_reasoning_effort="xhigh"')
+    // No row opts in here, so no window override is declared either.
+    expect(call.argv.join(' ')).not.toContain('model_context_window')
+  })
+
+  it('declares the 1M window for a model whose row opts in', async () => {
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    await ctx.plugin(MemoryCredentials, {})
+    await ctx.plugin(FakeSubprocess, events)
+    await ctx.plugin(plugin, {
+      providers: {
+        wide: {
+          baseURL: 'https://provider.example/v1',
+          models: [{ id: 'gpt-wide', context1m: true }],
+        },
+      },
+    })
+    const subprocess = ctx.subprocess as FakeSubprocess
+    const prepared = await ctx.llm.prepareCall({ provider: 'wide', model: 'gpt-wide' })
+    const chunks = []
+    for await (const chunk of prepared.stream({
+      ...prepared.config,
+      messages: [createUserMessage({
+        content: [{ type: 'text', text: 'work' }],
+        source: { kind: 'user' },
+      })],
+    })) chunks.push(chunk)
+    expect(chunks.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'stop' } })
+    expect(subprocess.calls[0]!.argv).toContain('model_context_window=1000000')
   })
 
   it('rejects a default effort absent from the model list before registration', async () => {

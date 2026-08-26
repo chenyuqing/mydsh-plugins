@@ -50,6 +50,12 @@ const DEFAULT_REASONING_EFFORT = "high";
 */
 const DEFAULT_CODEX_INPUT = ["text", "image"];
 /**
+* The window one spawned request declares through `-c model_context_window`
+* when a model opts into the larger context — the value the Models page's
+* per-model 1M switch writes.
+*/
+const CONTEXT_1M_WINDOW = 1e6;
+/**
 * Default request-level bound on the accumulated base64 image payload one
 * Codex turn carries. Every admitted image rides every later request of its
 * session, and Codex forwards what it is given to the backing endpoint, so the
@@ -63,6 +69,7 @@ const modelSchema = z.object({
 	description: z.string(),
 	contextWindow: z.number().step(1).min(1),
 	maxTokens: z.number().step(1).min(1),
+	context1m: z.boolean(),
 	input: z.array(z.union(["text", "image"])).default([...DEFAULT_CODEX_INPUT]),
 	reasoningEfforts: z.array(z.string()).default([...DEFAULT_REASONING_EFFORTS]),
 	defaultReasoningEffort: z.string().default(DEFAULT_REASONING_EFFORT)
@@ -117,6 +124,7 @@ function resolveModel(provider, source, seen) {
 		...source.contextWindow === void 0 ? {} : { contextWindow: source.contextWindow },
 		...source.maxTokens === void 0 ? {} : { maxTokens: source.maxTokens },
 		inputModalities: source.input ?? DEFAULT_CODEX_INPUT,
+		context1m: source.context1m === true,
 		reasoningEfforts: efforts,
 		defaultReasoningEffort: defaultEffort
 	};
@@ -180,7 +188,7 @@ function tomlString(value) {
 	return JSON.stringify(value);
 }
 function configArg(key, value) {
-	return `${key}=${typeof value === "boolean" ? String(value) : tomlString(value)}`;
+	return `${key}=${typeof value === "boolean" || typeof value === "number" ? String(value) : tomlString(value)}`;
 }
 function renderBlock(block, images) {
 	switch (block.type) {
@@ -332,6 +340,7 @@ function argv(profile, options, images) {
 	}
 	args.push("--model", options.model, "--config", configArg("model_provider", profile.provider), "--config", configArg(`${providerKey}.name`, profile.displayName), "--config", configArg(`${providerKey}.base_url`, profile.baseURL), "--config", configArg(`${providerKey}.env_key`, CODEX_API_KEY_ENV), "--config", configArg(`${providerKey}.wire_api`, profile.wireApi), "--config", configArg(`${providerKey}.requires_openai_auth`, false));
 	if (options.reasoningEffort !== void 0) args.push("--config", configArg("model_reasoning_effort", String(options.reasoningEffort)));
+	if (modelOf(profile, options.model).context1m) args.push("--config", configArg("model_context_window", CONTEXT_1M_WINDOW));
 	for (const image of images) args.push("--image", image);
 	args.push("-");
 	return args;

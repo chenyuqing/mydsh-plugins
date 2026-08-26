@@ -24,6 +24,7 @@ import {
 import type { SubprocessHandle, SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
 import {
   CODEX_API_KEY_ENV,
+  CONTEXT_1M_WINDOW,
   type ResolvedCodexModelProfile,
   type ResolvedCodexProviderProfile,
 } from './config.ts'
@@ -63,8 +64,8 @@ function tomlString(value: string): string {
   return JSON.stringify(value)
 }
 
-function configArg(key: string, value: string | boolean): string {
-  return `${key}=${typeof value === 'boolean' ? String(value) : tomlString(value)}`
+function configArg(key: string, value: string | boolean | number): string {
+  return `${key}=${typeof value === 'boolean' || typeof value === 'number' ? String(value) : tomlString(value)}`
 }
 
 /**
@@ -225,6 +226,11 @@ function argv(profile: ResolvedCodexProviderProfile, options: GenerateOptions, i
   )
   if (options.reasoningEffort !== undefined) {
     args.push('--config', configArg('model_reasoning_effort', String(options.reasoningEffort)))
+  }
+  // The Models page's per-model 1M switch: declare the window this model
+  // tolerates so Codex's own limit handling matches the endpoint's opt-in.
+  if (modelOf(profile, options.model).context1m) {
+    args.push('--config', configArg('model_context_window', CONTEXT_1M_WINDOW))
   }
   // `-i` attaches images to the initial prompt; the trailing `-` reads that prompt from stdin.
   for (const image of images) args.push('--image', image)

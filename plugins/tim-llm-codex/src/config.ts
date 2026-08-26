@@ -44,6 +44,13 @@ export const DEFAULT_REASONING_EFFORT = 'high'
 export const DEFAULT_CODEX_INPUT: readonly ModelModality[] = ['text', 'image']
 
 /**
+ * The window one spawned request declares through `-c model_context_window`
+ * when a model opts into the larger context — the value the Models page's
+ * per-model 1M switch writes.
+ */
+export const CONTEXT_1M_WINDOW = 1_000_000
+
+/**
  * Default request-level bound on the accumulated base64 image payload one
  * Codex turn carries. Every admitted image rides every later request of its
  * session, and Codex forwards what it is given to the backing endpoint, so the
@@ -58,6 +65,12 @@ export interface CodexModelProfile {
   description?: string
   contextWindow?: number
   maxTokens?: number
+  /**
+   * The Models page's per-model 1M switch. Checking it spawns with
+   * `-c model_context_window=1000000`, telling Codex the endpoint tolerates
+   * requests sized for the larger window.
+   */
+  context1m?: boolean
   /** Request modalities this model accepts; omitted falls to `DEFAULT_CODEX_INPUT`. */
   input?: ModelModality[]
   reasoningEfforts?: string[]
@@ -95,6 +108,7 @@ const modelSchema: z<CodexModelProfile> = z.object({
   description: z.string(),
   contextWindow: z.number().step(1).min(1),
   maxTokens: z.number().step(1).min(1),
+  context1m: z.boolean(),
   input: z.array(z.union(['text', 'image'])).default([...DEFAULT_CODEX_INPUT]),
   reasoningEfforts: z.array(z.string()).default([...DEFAULT_REASONING_EFFORTS]),
   defaultReasoningEffort: z.string().default(DEFAULT_REASONING_EFFORT),
@@ -128,6 +142,7 @@ export interface ResolvedCodexModelProfile {
   readonly description?: string
   readonly contextWindow?: number
   readonly maxTokens?: number
+  readonly context1m: boolean
   readonly inputModalities: readonly ModelModality[]
   readonly reasoningEfforts: readonly string[]
   readonly defaultReasoningEffort: string
@@ -183,6 +198,7 @@ function resolveModel(provider: string, source: CodexModelProfile, seen: Set<str
     ...(source.contextWindow === undefined ? {} : { contextWindow: source.contextWindow }),
     ...(source.maxTokens === undefined ? {} : { maxTokens: source.maxTokens }),
     inputModalities: source.input ?? DEFAULT_CODEX_INPUT,
+    context1m: source.context1m === true,
     reasoningEfforts: efforts,
     defaultReasoningEffort: defaultEffort,
   }
