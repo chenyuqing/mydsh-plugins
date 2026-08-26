@@ -9,7 +9,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 插件包名 | `tim-llm-codex` |
-| 当前版本 | `0.2.0` |
+| 当前版本 | `0.3.0` |
 | DSH profile | `headless`, `web` |
 | 最低 DSH 版本 | `0.1.1-rc.2` |
 | 已验证 DSH 版本 | `0.1.1-rc.2` |
@@ -41,11 +41,11 @@ dsh plugin --profile headless add \
   'github:chenyuqing/mydsh-plugins#path:plugins/tim-llm-codex'
 ```
 
-固定到 `v0.2.0`：
+固定到 `v0.3.0`：
 
 ```bash
 dsh plugin --profile web add \
-  'github:chenyuqing/mydsh-plugins#tim-llm-codex-v0.2.0&path:plugins/tim-llm-codex'
+  'github:chenyuqing/mydsh-plugins#tim-llm-codex-v0.3.0&path:plugins/tim-llm-codex'
 ```
 
 npm 发布后可使用：
@@ -81,6 +81,8 @@ dsh plugin --profile web add tim-llm-codex
 `reasoningEfforts` 的默认全集是 `none`, `low`, `medium`, `high`, `xhigh`, `max`；新建模型的默认档位是 `high`。provider 可以按模型收窄列表，但默认档位必须在列表中。
 
 模型行的 `context1m` 开关（即 Models 页面的「1M 上下文」开关）声明该端点接受按更大窗口计的请求：勾选后适配器会以 `-c model_context_window=1000000` 启动 Codex，让 Codex 自身的上限处理与端点的 opt-in 保持一致；未勾选时不声明任何窗口覆盖。
+
+**网关兼容性（0.3.0 起）**：Codex CLI 0.147+ 默认会在请求里携带两个非 `function` 类型的工具——多代理 `namespace` 工具和原生 `web_search` 工具。只接受纯 function 工具的严格 OpenAI 兼容中转（报错形如 `tools[5] must be a function tool`）会直接拒绝请求。因此插件默认以 `features.multi_agent=false` 和 `web_search="disabled"` 启动 Codex；如果你的端点是官方 OpenAI 或支持原生 Responses 工具的网关，把 provider 的 `webSearch: true` / `multiAgent: true` 打开即可恢复。
 
 ### settings.yaml 示例
 
@@ -124,6 +126,8 @@ llm-codex:
 | `approval` | `approve-for-me` | Codex 审批模式。 |
 | `sandbox` | `workspace-write` | Codex 沙箱模式。 |
 | `ignoreUserConfig` | `true` | 不读取用户 Codex profile。 |
+| `webSearch` | `false` | 是否放行 Responses 原生 `web_search` 工具。 |
+| `multiAgent` | `false` | 是否放行 Codex 多代理 `namespace` 工具。 |
 | `streamIdleTimeoutMs` | `300000` | 无 JSONL 事件的失败时限。 |
 | `disposeGraceMs` | `3000` | 终止子进程前的优雅等待。 |
 
@@ -135,6 +139,6 @@ pnpm test
 pnpm run verify
 ```
 
-测试覆盖 dormant/configurable route 注册、reasoning effort 解析、Codex argv 构造（含按模型声明 1M 上下文窗口）、credential 注入边界、图片暂存清理和无附件服务时的拒绝路径。
+测试覆盖 dormant/configurable route 注册、reasoning effort 解析、Codex argv 构造（含按模型声明 1M 上下文窗口与非 function 工具开关）、credential 注入边界、图片暂存清理和无附件服务时的拒绝路径。
 
 设计过程另见公众号文章[《我给 DeepSeek Harness 接了个 Codex CLI 适配器，踩了一晚上的坑》](https://mp.weixin.qq.com/s/E96afSuasBKn9Zxba7ez4w)。

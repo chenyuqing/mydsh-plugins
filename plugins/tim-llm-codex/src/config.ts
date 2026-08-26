@@ -83,6 +83,19 @@ export interface CodexProviderProfile {
   baseURL: string
   wireApi?: 'responses'
   models: CodexModelProfile[]
+  /**
+   * The Responses-native `web_search` tool. Off by default: strict
+   * OpenAI-compatible gateways reject any non-`function` entry in the tools
+   * array, and this tool is exactly such an entry. Enable only for endpoints
+   * that accept native Responses tools.
+   */
+  webSearch?: boolean
+  /**
+   * Codex's multi-agent collaboration namespace tool. Off by default for the
+   * same gateway-compatibility reason as `webSearch`; the delegated single-turn
+   * contract gains nothing from it.
+   */
+  multiAgent?: boolean
   binary?: string
   cwd?: string
   approval?: 'approve-for-me' | 'sandbox' | 'full-access' | 'none'
@@ -119,6 +132,8 @@ const providerSchema: z<CodexProviderProfile> = z.object({
   apiKeyEnv: z.string().role('credential-ref'),
   baseURL: z.string().required(),
   wireApi: z.const('responses').default('responses'),
+  webSearch: z.boolean().default(false),
+  multiAgent: z.boolean().default(false),
   models: z.array(modelSchema).required(),
   binary: z.string().default('codex'),
   cwd: z.string(),
@@ -154,6 +169,8 @@ export interface ResolvedCodexProviderProfile {
   readonly apiKeyEnv?: CredentialRef
   readonly baseURL: string
   readonly wireApi: 'responses'
+  readonly webSearch: boolean
+  readonly multiAgent: boolean
   readonly models: readonly ResolvedCodexModelProfile[]
   readonly binary: string
   readonly cwd: string
@@ -221,6 +238,8 @@ export function resolveProfiles(config: Config): ReadonlyMap<string, ResolvedCod
       ...(apiKeyEnv === undefined ? {} : { apiKeyEnv }),
       baseURL: nonEmpty(source.baseURL, `provider "${provider}" baseURL`),
       wireApi: source.wireApi ?? 'responses',
+      webSearch: source.webSearch ?? false,
+      multiAgent: source.multiAgent ?? false,
       models,
       binary: nonEmpty(source.binary ?? 'codex', `provider "${provider}" binary`),
       cwd: source.cwd === undefined ? process.cwd() : nonEmpty(source.cwd, `provider "${provider}" cwd`),

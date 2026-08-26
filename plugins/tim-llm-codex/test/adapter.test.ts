@@ -207,6 +207,43 @@ describe('llm-codex', () => {
     expect(subprocess.calls[0]!.argv).toContain('model_context_window=1000000')
   })
 
+  it('disables the non-function tools by default and honors a provider opt-in', async () => {
+    const boot = async (provider: string, extra: Record<string, unknown>): Promise<FakeSubprocess> => {
+      const ctx = new Context()
+      await ctx.plugin(LlmRuntime)
+      await ctx.plugin(MemoryCredentials, {})
+      await ctx.plugin(FakeSubprocess, events)
+      await ctx.plugin(plugin, {
+        providers: {
+          [provider]: {
+            baseURL: 'https://provider.example/v1',
+            models: [{ id: 'gpt-5.6-sol' }],
+            ...extra,
+          },
+        },
+      })
+      const subprocess = ctx.subprocess as FakeSubprocess
+      const prepared = await ctx.llm.prepareCall({ provider, model: 'gpt-5.6-sol' })
+      const chunks = []
+      for await (const chunk of prepared.stream({
+        ...prepared.config,
+        messages: [createUserMessage({
+          content: [{ type: 'text', text: 'work' }],
+          source: { kind: 'user' },
+        })],
+      })) chunks.push(chunk)
+      expect(chunks.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'stop' } })
+      return subprocess
+    }
+    const strict = await boot('strict', {})
+    // Strict gateways reject every non-`function` entry in the tools array.
+    expect(strict.calls[0]!.argv).toContain('features.multi_agent=false')
+    expect(strict.calls[0]!.argv).toContain('web_search="disabled"')
+    const open = await boot('open', { webSearch: true, multiAgent: true })
+    expect(open.calls[0]!.argv).not.toContain('features.multi_agent=false')
+    expect(open.calls[0]!.argv.join(' ')).not.toContain('web_search=')
+  })
+
   it('rejects a default effort absent from the model list before registration', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)

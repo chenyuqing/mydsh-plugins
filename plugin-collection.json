@@ -57,7 +57,7 @@
     {
       "name": "tim-llm-codex",
       "path": "plugins/tim-llm-codex",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "available",
       "profiles": [
         "headless",

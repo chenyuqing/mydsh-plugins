@@ -79,6 +79,8 @@ const providerSchema = z.object({
 	apiKeyEnv: z.string().role("credential-ref"),
 	baseURL: z.string().required(),
 	wireApi: z.const("responses").default("responses"),
+	webSearch: z.boolean().default(false),
+	multiAgent: z.boolean().default(false),
 	models: z.array(modelSchema).required(),
 	binary: z.string().default("codex"),
 	cwd: z.string(),
@@ -144,6 +146,8 @@ function resolveProfiles(config) {
 			...apiKeyEnv === void 0 ? {} : { apiKeyEnv },
 			baseURL: nonEmpty(source.baseURL, `provider "${provider}" baseURL`),
 			wireApi: source.wireApi ?? "responses",
+			webSearch: source.webSearch ?? false,
+			multiAgent: source.multiAgent ?? false,
 			models,
 			binary: nonEmpty(source.binary ?? "codex", `provider "${provider}" binary`),
 			cwd: source.cwd === void 0 ? process.cwd() : nonEmpty(source.cwd, `provider "${provider}" cwd`),
@@ -339,6 +343,8 @@ function argv(profile, options, images) {
 		case "none": break;
 	}
 	args.push("--model", options.model, "--config", configArg("model_provider", profile.provider), "--config", configArg(`${providerKey}.name`, profile.displayName), "--config", configArg(`${providerKey}.base_url`, profile.baseURL), "--config", configArg(`${providerKey}.env_key`, CODEX_API_KEY_ENV), "--config", configArg(`${providerKey}.wire_api`, profile.wireApi), "--config", configArg(`${providerKey}.requires_openai_auth`, false));
+	if (!profile.multiAgent) args.push("--config", configArg("features.multi_agent", false));
+	if (!profile.webSearch) args.push("--config", configArg("web_search", "disabled"));
 	if (options.reasoningEffort !== void 0) args.push("--config", configArg("model_reasoning_effort", String(options.reasoningEffort)));
 	if (modelOf(profile, options.model).context1m) args.push("--config", configArg("model_context_window", CONTEXT_1M_WINDOW));
 	for (const image of images) args.push("--image", image);

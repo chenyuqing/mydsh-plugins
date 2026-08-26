@@ -224,6 +224,11 @@ function argv(profile: ResolvedCodexProviderProfile, options: GenerateOptions, i
     '--config', configArg(`${providerKey}.wire_api`, profile.wireApi),
     '--config', configArg(`${providerKey}.requires_openai_auth`, false),
   )
+  // Strict OpenAI-compatible gateways reject every non-`function` entry in the
+  // tools array; Codex's native `web_search` and multi-agent namespace tools
+  // are exactly such entries. Both stay off unless the provider opts in.
+  if (!profile.multiAgent) args.push('--config', configArg('features.multi_agent', false))
+  if (!profile.webSearch) args.push('--config', configArg('web_search', 'disabled'))
   if (options.reasoningEffort !== undefined) {
     args.push('--config', configArg('model_reasoning_effort', String(options.reasoningEffort)))
   }
