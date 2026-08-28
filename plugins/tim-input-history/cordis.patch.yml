@@ -1,0 +1,6 @@
+# tim-input-history bundle layer: mount the host half. DSH discovers the
+# browser half from the package's dsh.client declaration once this row is
+# composed into the web profile.
+- insert:
+    - id: tim-input-history
+      name: tim-input-history

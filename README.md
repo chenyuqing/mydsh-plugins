@@ -12,6 +12,7 @@
 | [`tim-session-delete`](plugins/tim-session-delete/README.md) | 为 DSH Web 侧边栏增加受确认保护的「右键 → 删除会话」能力。 |
 | [`tim-llm-codex`](plugins/tim-llm-codex/README.md) | 将 DSH 的 LLM 请求委托给本机 Codex CLI，以 Codex 客户端身份访问 OpenAI 兼容端点。 |
 | [`tim-llm-claude`](plugins/tim-llm-claude/README.md) | 将 DSH 的 LLM 请求委托给本机 Claude Code CLI，以隔离参数运行流式委托任务，支持端点或本地登录两种鉴权。 |
+| [`tim-input-history`](plugins/tim-input-history/README.md) | 为 DSH Web 对话框补上终端级输入历史：↑/↓ 召回已发送的输入，含菜单/IME/多行光标守卫。 |
 
 各插件的安装方式、使用流程、兼容性、测试方法和安全说明都写在对应插件目录的 README 中。
 

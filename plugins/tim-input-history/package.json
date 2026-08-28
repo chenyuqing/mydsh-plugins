@@ -1,0 +1,87 @@
+{
+  "name": "tim-input-history",
+  "version": "0.1.0",
+  "description": "Terminal-style input history for the DSH Web composer: ArrowUp/ArrowDown recall previously sent prompts",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/client-bundle.test.mjs",
+    "verify": "node --check index.js && node --check client.js"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "composer",
+    "input-history",
+    "web-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chenyuqing/mydsh-plugins.git",
+    "directory": "plugins/tim-input-history"
+  },
+  "homepage": "https://github.com/chenyuqing/mydsh-plugins/tree/main/plugins/tim-input-history",
+  "bugs": {
+    "url": "https://github.com/chenyuqing/mydsh-plugins/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-runtime"
+      ],
+      "platform": "web",
+      "immediately": true
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "profiles": [
+        "web"
+      ],
+      "minimumDshVersion": "0.1.1-rc.2",
+      "testedDshVersion": "0.1.1-rc.2",
+      "node": "^22.19.0 || >=24.0.0",
+      "operatingSystems": [
+        "darwin",
+        "linux",
+        "win32"
+      ],
+      "architectures": [
+        "arm64",
+        "x64"
+      ],
+      "verifiedEnvironment": {
+        "platform": "darwin-arm64",
+        "operatingSystem": "macOS (Apple Silicon)",
+        "dsh": "0.1.1-rc.2"
+      },
+      "verificationStatus": {
+        "darwin-arm64": "verified",
+        "darwin-x64": "unverified",
+        "linux-x64": "unverified",
+        "linux-arm64": "unverified",
+        "win32-x64": "unverified"
+      }
+    }
+  }
+}

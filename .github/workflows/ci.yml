@@ -49,6 +49,12 @@ jobs:
       - name: Verify tim-session-delete syntax
         run: npm --prefix plugins/tim-session-delete run verify
 
+      - name: Test tim-input-history
+        run: npm --prefix plugins/tim-input-history test
+
+      - name: Verify tim-input-history syntax
+        run: npm --prefix plugins/tim-input-history run verify
+
       - name: Install tim-llm-codex dependencies
         run: pnpm --dir plugins/tim-llm-codex install --frozen-lockfile
 
